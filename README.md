@@ -10,8 +10,8 @@ Revision A.
 
 ## Status
 
-The schematic and the layout are complete. The board has not been made or tested yet.
-Do not order it.
+Ready to order. The board has not been made or tested yet, so treat the first
+order as a prototype.
 
 ## Block diagram
 
@@ -148,6 +148,35 @@ make check
 
 This target runs the ERC, the DRC with the schematic parity check, and the BOM
 check. Any violation is an error.
+
+### Panel for JLCPCB
+
+```sh
+make panel
+```
+
+This makes the panel for JLCPCB assembly in `build/panel/`: Gerbers, the CPL and
+the BOM with unique designators. The target runs kicad-fab and KiKit in the
+kicad-builder Docker image, so it needs Docker. The settings are in `panel.json` and
+`kicad-fab.toml`.
+
+The panel has six cards in two rows of three (77 × 84 mm). The upper row is turned
+by 180°, so the gold fingers of all cards are on the top and the bottom edge of the
+panel, and the two half-circle notches of the screw make one hole in the middle.
+JLCPCB bevels gold fingers only on an outer edge of a panel that is at least 50 mm
+on both sides. V-cuts separate the cards. The rails (5.5 mm) are on the left and the
+right, with three fiducials and three 1.152 mm tooling holes. Copper stays at least
+0.45 mm away from the V-cuts.
+
+Order options:
+
+| Option | Value |
+|---|---|
+| Layers, thickness | 4, 0.8 mm, stackup JLC04081H-3313 |
+| Surface finish | ENIG |
+| Gold fingers | Yes, bevelled at 30° (M.2 asks for 20° ±5°, JLCPCB offers 30° or 45°) |
+| Panel | By customer, the panel Gerbers from `build/panel/` |
+| Assembly | Standard PCBA, top side only (the back has only test points) |
 
 ### Update the library
 

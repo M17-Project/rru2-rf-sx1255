@@ -156,7 +156,7 @@
 			(outputdirectory "")
 		)
 	)
-	(property "WIP_MARK" "WORK IN PROGRESS - DO NOT ORDER")
+	(property "WIP_MARK" "")
 	(footprint "Resistor_SMD:R_0402_1005Metric"
 		(layer "F.Cu")
 		(uuid "01443abb-bef8-4b2f-a423-4692e43923e7")
