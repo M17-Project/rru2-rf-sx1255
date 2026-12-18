@@ -10,54 +10,97 @@ Revision A.
 
 ## Status
 
-Work in progress. Not tested. Do not order.
+The schematic and the layout are complete. The board has not been made or tested yet.
+Do not order it.
 
 ## Block diagram
 
-This diagram is preliminary. It can change.
-
 ```mermaid
 flowchart LR
-    M2["M.2 key E edge connector<br/>3.3 V, SPI with chip selects, I2S,<br/>I2C for control, ID_SD/ID_SC,<br/>GPIO, 10 MHz reference, PPS"]
+    M2["M.2 key E edge connector<br/>3.3 V, 5 V, SPI, I2S,<br/>ID_SD/ID_SC, GPIO, 10 MHz reference"]
 
-    EEPROM["ID EEPROM<br/>Raspberry Pi HAT format"]
+    EEPROM["AT24C32D ID EEPROM<br/>Raspberry Pi HAT format"]
     PLL["ADF4002 PLL"]
-    TCXO["32 MHz VCTCXO"]
+    VCXO["32 MHz VCXO"]
     SX["SX1255 transceiver"]
-    AMP["HMC374 amplifier"]
-    ATT["3x PE4312<br/>digital step attenuator"]
+    AMP["HMC374 TX driver"]
+    LPF["LFCN-490+ low-pass filter"]
+    ATT["2x PE4312<br/>digital step attenuator"]
     TXC["U.FL TX"]
     RXC["U.FL RX"]
 
     M2 -- "ID_SD, ID_SC" --> EEPROM
-    M2 -- "SPI" --> SX
-    M2 -- "SPI" --> ATT
+    M2 -- "SPI, SX_CS" --> SX
+    M2 -- "SPI, ATT_LE1, ATT_LE2" --> ATT
+    M2 -- "SPI, PLL_LE" --> PLL
+    PLL -- "MUXOUT" --> M2
     M2 <-->|"I2S"| SX
+    SX -- "CK_OUT as I2S_BCLK" --> M2
 
     M2 -- "10 MHz" --> PLL
-    PLL -- "tune" --> TCXO
-    TCXO -- "32 MHz" --> PLL
-    TCXO -- "32 MHz" --> SX
+    PLL -- "tune" --> VCXO
+    VCXO -- "32 MHz" --> PLL
+    VCXO -- "32 MHz" --> SX
 
-    SX -- "TX" --> AMP
-    AMP --> TXC
+    SX -- "TX" --> AMP --> LPF --> TXC
 
     RXC --> ATT
     ATT -- "RX" --> SX
 ```
 
 The card has no other RF connectors. The M.2 connector has only power and
-digital signals. The RF signals go through the two U.FL connectors.
+digital signals. The RF signals go through the two U.FL connectors. The RF part
+of the card is under a shield (BMI-S-209 frame and cover).
+
+### M.2 control signals
+
+Use the [RRU RF pinout](lib/docs/rru-rf-interface.html) on the card and the main board.
+The M.2 Key E connector uses a custom electrical pinout. Standard M.2
+devices are incompatible. Pins 1 and 2 supply 3.3 V. Pins 72 to 75 supply 5 V.
+
+The RF card uses the 7-bit address `0x50` on the shared ID bus (pin 5 for
+ID_SD and pin 7 for ID_SC). Reserve `0x51` for the PA board. Each board on
+this bus needs a unique address. The RF card has 10 kΩ pull-ups on both ID lines.
+
+This card leaves the following contacts open for future modules.
+
+| Pin | Signal | Function |
+|---|---|---|
+| 17 | RF_TX_EN | Active-high TX enable from the controller |
+| 19 | RF_RX_EN | Active-high RX enable from the controller |
+| 69 | RF_PPS | One pulse per second from the controller |
+| 6, 8 | RF_SDA, RF_SCL | Separate I2C bus for peripherals |
+
+### SPI bus
+
+The SX1255, the ADF4002 and both PE4312 attenuators share one SPI bus. SCK and
+MOSI go to all of them, and only the SX1255 drives MISO. All of them use SPI
+mode 0 with the MSB first. Keep SCK at 8 MHz or lower, because the SX1255 needs 60 ns of MOSI hold time.
+
+SX_CS is the chip select of the SX1255. PLL_LE, ATT_LE1 and ATT_LE2 are latch enables
+and not chip selects: the parts shift in every transfer on the bus and take the data
+on a high pulse of their LE after the transfer. So drive them as GPIOs, keep them
+low while you talk to another part, and pulse one of them only after its own transfer.
+PLL_LE has a 10 kΩ pull-down and the PE4312 has an internal pull-up on LE, so set all
+LE lines low before the first SPI transfer.
+
+SCK and MOSI go from the M.2 contacts through 120 Ω series resistors (R10 and R8)
+before they reach the other parts. Set PLL_MUXOUT of the ADF4002 to digital lock
+detect in normal operation.
 
 ## Key facts
 
 | Item | Value |
 |---|---|
-| Form factor | M.2 key E, size 2230 or 2242 (not decided) |
-| Board | 0.8 mm, 4 layers, JLCPCB stackup JLC04081H-7628 |
+| Form factor | M.2 Key E, 2242 (22 × 42 mm), custom RRU pinout |
+| Board | 0.8 mm, 4 layers, JLCPCB stackup JLC04081H-3313 |
+| RF50 | 0.15 mm tracks on F.Cu, 0.25 mm clearance to the ground pour, solid ground on In1.Cu |
 | RF connectors | 2x U.FL (TX and RX) |
+| Shield | BMI-S-209-F-20-R frame with BMI-S-209-C-20 cover |
+| Reference | 32 MHz VCXO locked by the ADF4002 to the 10 MHz reference from the main board |
 | Frequency range | 400 MHz to 510 MHz (SX1255) |
-| Output power | 22 dBm (P1dB) |
+| TX path | 420 to 450 MHz matching target. Output power at J2 still needs measurement. |
+| RX attenuation | 0 to 63 dB in 0.5 dB steps |
 
 ## Repository
 
