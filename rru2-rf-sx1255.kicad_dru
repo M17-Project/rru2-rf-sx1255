@@ -1,0 +1,16 @@
+(version 1)
+
+# Silkscreen clipped by solder mask, accepted on purpose in these two places only.
+# The fab removes the silkscreen over the pad openings.
+
+# The outline of U11 (HMC374) touches the GND pad of C66.
+(rule "Silk of U11 over the C66 pad"
+	(severity ignore)
+	(constraint silk_clearance)
+	(condition "A.memberOfFootprint('U11') && B.memberOfFootprint('C66')"))
+
+# The title text on the back crosses the GND pads of FL1 (LFCN-490+).
+(rule "Back title text over the FL1 pads"
+	(severity ignore)
+	(constraint silk_clearance)
+	(condition "A.Type == 'Text' && A.Layer == 'B.Silkscreen' && B.memberOfFootprint('FL1')"))
