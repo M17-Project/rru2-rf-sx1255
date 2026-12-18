@@ -1,0 +1,11 @@
+# kicad-fab (kicad-builder) settings for this board.
+boards = 6
+
+[panel]
+file = "panel.json"
+vcut_layer = "User.Comments"
+designators = "unique"
+
+[order]
+stackup = "JLC04081H-3313"
+thickness = "0.8 mm"

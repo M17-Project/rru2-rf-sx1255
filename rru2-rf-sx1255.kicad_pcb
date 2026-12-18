@@ -34903,7 +34903,7 @@
 		(uuid "a4f7d592-8942-4f1c-8f1a-959c44c2c7a3")
 	)
 	(via
-		(at 116.75 93.1)
+		(at 116.75 93.2)
 		(size 0.45)
 		(drill 0.2)
 		(layers "F.Cu" "B.Cu")

@@ -10,3 +10,6 @@ _autosave-*
 \#auto_saved_files\#
 fp-info-cache
 *.kicad_prl
+
+# Python (the KiKit tabs plugin)
+__pycache__/

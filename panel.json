@@ -1,0 +1,61 @@
+{
+  "layout": {
+    "type": "grid",
+    "rows": "2",
+    "cols": "3",
+    "rotation": "180deg",
+    "alternation": "rows",
+    "hspace": "0mm",
+    "vspace": "0mm",
+    "hbackbone": "0mm",
+    "vbackbone": "0mm",
+    "renameref": "{orig}"
+  },
+  "tabs": {
+    "type": "plugin",
+    "code": "panel_tabs.py.FullTabsKeepCutouts",
+    "arg": "",
+    "cutout": "0mm",
+    "patchcorners": false
+  },
+  "cuts": {
+    "type": "vcuts",
+    "clearance": "1mm",
+    "layer": "Cmts.User",
+    "endprolongation": "3mm",
+    "textprolongation": "3mm"
+  },
+  "framing": {
+    "type": "railslr",
+    "width": "5.5mm",
+    "space": "0mm"
+  },
+  "post": {
+    "type": "auto",
+    "millradius": "0.5mm"
+  },
+  "tooling": {
+    "type": "3hole",
+    "size": "1.152mm",
+    "hoffset": "2.5mm",
+    "voffset": "3.85mm",
+    "paste": false,
+    "soldermaskmargin": "1.3mm"
+  },
+  "fiducials": {
+    "type": "3fid",
+    "coppersize": "1mm",
+    "opening": "2mm",
+    "hoffset": "3.85mm",
+    "voffset": "10mm"
+  },
+  "copperfill": {
+    "type": "hatched",
+    "layers": "F.Cu,In1.Cu,In2.Cu,B.Cu",
+    "clearance": "0.5mm",
+    "edgeclearance": "0.5mm",
+    "width": "1mm",
+    "spacing": "1mm",
+    "orientation": "45deg"
+  }
+}
