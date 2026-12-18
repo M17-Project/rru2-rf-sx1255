@@ -17610,7 +17610,7 @@
 				(pins "1")
 			)
 		)
-		(attr smd exclude_from_pos_files)
+		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_rect
 			(start -15.33 -9.9)
@@ -17824,6 +17824,7 @@
 			)
 		)
 		(model "kicad-embed://RFShield_Laird_Cover_BMI-S-209-C-20.step"
+			(hide yes)
 			(offset
 				(xyz 0 0 0.4)
 			)
