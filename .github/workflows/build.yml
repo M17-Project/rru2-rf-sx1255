@@ -8,7 +8,7 @@ jobs:
   build:
     runs-on: ubuntu-26.04
     container:
-      image: ghcr.io/slintak/kicad-builder:10.0.7
+      image: ghcr.io/slintak/kicad-builder:10.0.8-1.0.6
     steps:
       - name: Check out the repository and the library
         uses: actions/checkout@v7
@@ -22,6 +22,9 @@ jobs:
 
       - name: Check and build
         run: make all
+
+      - name: Make the JLCPCB panel
+        run: kicad-fab panel --out build .
 
       - name: Upload the outputs
         if: always()
